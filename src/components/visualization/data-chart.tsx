@@ -15,6 +15,7 @@ import {
 } from 'recharts';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BarChart3, LineChartIcon } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n';
 
 interface CsvRow {
   Frequency: number;
@@ -27,16 +28,19 @@ interface DataChartProps {
   title?: string;
 }
 
-export function DataChart({ data, title = 'Signal Data Visualization' }: DataChartProps) {
+export function DataChart({ data, title }: DataChartProps) {
+  const { t } = useLanguage();
+  title = title ?? t('signalAnalysis');
+
   if (!data || data.length === 0) {
     return (
       <Card className="h-full">
         <CardHeader>
           <CardTitle>{title}</CardTitle>
-          <CardDescription>Tidak ada data untuk ditampilkan</CardDescription>
+          <CardDescription>{t('noData')}</CardDescription>
         </CardHeader>
         <CardContent className="flex items-center justify-center h-[300px]">
-          <p className="text-muted-foreground">Upload CSV untuk melihat visualisasi data</p>
+          <p className="text-muted-foreground">{t('uploadToSeeChart')}</p>
         </CardContent>
       </Card>
     );
@@ -60,7 +64,7 @@ export function DataChart({ data, title = 'Signal Data Visualization' }: DataCha
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>
-          {data.length} data points | Range: {minDb.toFixed(1)} to {maxDb.toFixed(1)} dB | Avg: {avgDb.toFixed(1)} dB
+          {data.length} {t('dataPoints')} | {t('range')}: {minDb.toFixed(1)} {t('to')} {maxDb.toFixed(1)} dB | {t('avg')}: {avgDb.toFixed(1)} dB
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -68,11 +72,11 @@ export function DataChart({ data, title = 'Signal Data Visualization' }: DataCha
           <TabsList className="mb-4">
             <TabsTrigger value="line" className="flex items-center gap-1">
               <LineChartIcon className="h-4 w-4" />
-              Line
+              {t('line')}
             </TabsTrigger>
             <TabsTrigger value="bar" className="flex items-center gap-1">
               <BarChart3 className="h-4 w-4" />
-              Bar
+              {t('bar')}
             </TabsTrigger>
           </TabsList>
 
@@ -83,7 +87,7 @@ export function DataChart({ data, title = 'Signal Data Visualization' }: DataCha
                 <XAxis
                   dataKey="name"
                   tick={{ fontSize: 10 }}
-                  label={{ value: 'Frequency (GHz)', position: 'bottom', offset: -5, fontSize: 11 }}
+                  label={{ value: t('frequencyAxis'), position: 'bottom', offset: -5, fontSize: 11 }}
                 />
                 <YAxis
                   tick={{ fontSize: 10 }}
@@ -106,7 +110,7 @@ export function DataChart({ data, title = 'Signal Data Visualization' }: DataCha
                   strokeWidth={2}
                   dot={{ r: 3 }}
                   activeDot={{ r: 5 }}
-                  name="Signal (dB)"
+                  name={t('signalDb')}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -119,7 +123,7 @@ export function DataChart({ data, title = 'Signal Data Visualization' }: DataCha
                 <XAxis
                   dataKey="antenna"
                   tick={{ fontSize: 10 }}
-                  label={{ value: 'Antenna', position: 'bottom', offset: -5, fontSize: 11 }}
+                  label={{ value: t('antenna'), position: 'bottom', offset: -5, fontSize: 11 }}
                 />
                 <YAxis
                   tick={{ fontSize: 10 }}
@@ -138,7 +142,7 @@ export function DataChart({ data, title = 'Signal Data Visualization' }: DataCha
                 <Bar
                   dataKey="dB"
                   fill="hsl(var(--chart-2))"
-                  name="Signal (dB)"
+                  name={t('signalDb')}
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>

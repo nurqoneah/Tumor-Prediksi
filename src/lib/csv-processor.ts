@@ -17,6 +17,7 @@ export interface ParsedCsv {
 export interface ValidationResult {
   valid: boolean;
   error?: string;
+  errorCode?: string;
   data?: ParsedCsv;
 }
 
@@ -92,15 +93,15 @@ export function validateCsv(content: string): ValidationResult {
     const parsed = parseCsv(content);
 
     if (!parsed.headers.includes('Frequency')) {
-      return { valid: false, error: 'Data Frequency tidak ditemukan' };
+      return { valid: false, error: 'Data Frequency tidak ditemukan', errorCode: 'no_frequency' };
     }
 
     if (!parsed.headers.includes('dB')) {
-      return { valid: false, error: 'Data dB tidak ditemukan' };
+      return { valid: false, error: 'Data dB tidak ditemukan', errorCode: 'no_db' };
     }
 
     if (parsed.rowCount === 0) {
-      return { valid: false, error: 'CSV file has no data rows' };
+      return { valid: false, error: 'CSV file has no data rows', errorCode: 'no_rows' };
     }
 
     return { valid: true, data: parsed };

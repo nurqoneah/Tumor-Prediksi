@@ -21,6 +21,7 @@ import {
   EyeOff
 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useLanguage } from '@/lib/i18n';
 
 export interface Scenario {
   id: string;
@@ -42,8 +43,10 @@ export interface UploadResult {
     matched: boolean;
   };
   match?: Scenario | null;
+  confidence?: number;
   message?: string;
   error?: string;
+  errorCode?: string;
 }
 
 interface ControlPanelProps {
@@ -69,6 +72,7 @@ export function ControlPanel({
   onToggleTumor,
   manualPosition
 }: ControlPanelProps) {
+  const { t, scenarioName, scenarioDescription, apiError } = useLanguage();
   const [uploadResult, setUploadResult] = useState<UploadResult | null>(null);
   const [uploading, setUploading] = useState(false);
   const [activeTab, setActiveTab] = useState('scenarios');
@@ -99,7 +103,7 @@ export function ControlPanel({
     } catch (error) {
       setUploadResult({
         success: false,
-        error: 'Failed to upload file'
+        errorCode: 'upload_failed'
       });
     } finally {
       setUploading(false);
@@ -132,18 +136,18 @@ export function ControlPanel({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Brain className="h-5 w-5" />
-          Control Panel
+          {t('controlPanel')}
         </CardTitle>
         <CardDescription>
-          Pilih skenario atau upload data CSV untuk visualisasi
+          {t('controlPanelDesc')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="scenarios">Skenario</TabsTrigger>
-            <TabsTrigger value="upload">Upload CSV</TabsTrigger>
-            <TabsTrigger value="manual">Manual</TabsTrigger>
+            <TabsTrigger value="scenarios">{t('tabScenarios')}</TabsTrigger>
+            <TabsTrigger value="upload">{t('tabUpload')}</TabsTrigger>
+            <TabsTrigger value="manual">{t('tabManual')}</TabsTrigger>
           </TabsList>
 
           {/* Scenarios Tab */}
@@ -158,9 +162,9 @@ export function ControlPanel({
                   }`}
                   onClick={() => onScenarioSelect(scenario)}
                 >
-                  <span className="font-semibold text-sm">{scenario.displayName}</span>
+                  <span className="font-semibold text-sm">{scenarioName(scenario)}</span>
                   <span className="text-xs opacity-80 truncate w-full text-left">
-                    {scenario.hasTumor ? 'Dengan Tumor' : 'Tanpa Tumor'}
+                    {scenario.hasTumor ? t('withTumor') : t('withoutTumor')}
                   </span>
                 </Button>
               ))}
@@ -169,12 +173,12 @@ export function ControlPanel({
             {currentScenario && (
               <Alert>
                 <Target className="h-4 w-4" />
-                <AlertTitle>{currentScenario.displayName}</AlertTitle>
+                <AlertTitle>{scenarioName(currentScenario)}</AlertTitle>
                 <AlertDescription className="text-sm">
-                  {currentScenario.description}
+                  {scenarioDescription(currentScenario)}
                   {currentScenario.hasTumor && (
                     <div className="mt-2 text-xs">
-                      Position: ({currentScenario.offsetX}, {currentScenario.offsetY}, {currentScenario.offsetZ})
+                      {t('position')}: ({currentScenario.offsetX}, {currentScenario.offsetY}, {currentScenario.offsetZ})
                     </div>
                   )}
                 </AlertDescription>
@@ -203,7 +207,7 @@ export function ControlPanel({
                   <Upload className="h-8 w-8 text-muted-foreground" />
                 )}
                 <span className="text-sm text-muted-foreground">
-                  {uploading ? 'Memproses...' : 'Klik untuk upload CSV'}
+                  {uploading ? t('processing') : t('clickToUpload')}
                 </span>
                 <span className="text-xs text-muted-foreground">
                   Format: CSV, XLSX, XLS
@@ -225,15 +229,19 @@ export function ControlPanel({
                 <AlertTitle>
                   {uploadResult.success
                     ? uploadResult.match
-                      ? 'Match Found!'
-                      : 'No Match'
-                    : 'Error'}
+                      ? t('matchFound')
+                      : t('noMatch')
+                    : t('error')}
                 </AlertTitle>
                 <AlertDescription>
-                  {uploadResult.error || uploadResult.message}
+                  {!uploadResult.success
+                    ? apiError(uploadResult.errorCode, uploadResult.error)
+                    : uploadResult.match
+                      ? `${t('predictedScenario')}: ${scenarioName(uploadResult.match)} (${t('modelConfidence')}: ${((uploadResult.confidence ?? 0) * 100).toFixed(1)}%)`
+                      : t('cannotClassify')}
                   {uploadResult.match && (
                     <div className="mt-2">
-                      <Badge variant="outline">{uploadResult.match.displayName}</Badge>
+                      <Badge variant="outline">{scenarioName(uploadResult.match)}</Badge>
                     </div>
                   )}
                 </AlertDescription>
@@ -246,7 +254,7 @@ export function ControlPanel({
             <div className="space-y-4">
               <div className="space-y-2">
                 <div className="flex justify-between">
-                  <Label>Position X</Label>
+                  <Label>{t('position')} X</Label>
                   <span className="text-sm text-muted-foreground">{manualPosition[0].toFixed(1)}</span>
                 </div>
                 <Slider
@@ -260,7 +268,7 @@ export function ControlPanel({
 
               <div className="space-y-2">
                 <div className="flex justify-between">
-                  <Label>Position Y</Label>
+                  <Label>{t('position')} Y</Label>
                   <span className="text-sm text-muted-foreground">{manualPosition[1].toFixed(1)}</span>
                 </div>
                 <Slider
@@ -274,7 +282,7 @@ export function ControlPanel({
 
               <div className="space-y-2">
                 <div className="flex justify-between">
-                  <Label>Position Z</Label>
+                  <Label>{t('position')} Z</Label>
                   <span className="text-sm text-muted-foreground">{manualPosition[2].toFixed(1)}</span>
                 </div>
                 <Slider
@@ -289,7 +297,7 @@ export function ControlPanel({
               <Alert>
                 <Target className="h-4 w-4" />
                 <AlertDescription className="text-xs">
-                  Manual position: ({manualPosition[0].toFixed(1)}, {manualPosition[1].toFixed(1)}, {manualPosition[2].toFixed(1)})
+                  {t('manualPosition')}: ({manualPosition[0].toFixed(1)}, {manualPosition[1].toFixed(1)}, {manualPosition[2].toFixed(1)})
                 </AlertDescription>
               </Alert>
             </div>
@@ -298,7 +306,7 @@ export function ControlPanel({
 
         {/* Breast Mode Selection */}
         <div className="space-y-2 pt-4 border-t">
-          <Label>Mode Tampilan</Label>
+          <Label>{t('displayMode')}</Label>
           <RadioGroup
             value={breastMode}
             onValueChange={(v) => onBreastModeChange(v as 'left' | 'right' | 'both')}
@@ -306,22 +314,22 @@ export function ControlPanel({
           >
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="left" id="left" />
-              <Label htmlFor="left" className="text-sm">Kiri</Label>
+              <Label htmlFor="left" className="text-sm">{t('left')}</Label>
             </div>
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="right" id="right" />
-              <Label htmlFor="right" className="text-sm">Kanan</Label>
+              <Label htmlFor="right" className="text-sm">{t('right')}</Label>
             </div>
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="both" id="both" />
-              <Label htmlFor="both" className="text-sm">Keduanya</Label>
+              <Label htmlFor="both" className="text-sm">{t('both')}</Label>
             </div>
           </RadioGroup>
         </div>
 
         {/* Show/Hide Tumor Toggle */}
         <div className="flex items-center justify-between pt-2">
-          <Label>Tampilkan Tumor</Label>
+          <Label>{t('showTumor')}</Label>
           <Button
             variant="outline"
             size="sm"
@@ -330,12 +338,12 @@ export function ControlPanel({
             {showTumor ? (
               <>
                 <Eye className="h-4 w-4 mr-2" />
-                Visible
+                {t('visible')}
               </>
             ) : (
               <>
                 <EyeOff className="h-4 w-4 mr-2" />
-                Hidden
+                {t('hidden')}
               </>
             )}
           </Button>

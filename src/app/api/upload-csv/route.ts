@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
 
     if (!file) {
       return NextResponse.json(
-        { success: false, error: 'File tidak ditemukan' },
+        { success: false, error: 'File tidak ditemukan', errorCode: 'file_not_found' },
         { status: 400 }
       );
     }
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
       content = await file.text();
     } else {
       return NextResponse.json(
-        { success: false, error: 'Format file tidak didukung. Gunakan .csv, .xlsx, atau .xls' },
+        { success: false, error: 'Format file tidak didukung. Gunakan .csv, .xlsx, atau .xls', errorCode: 'unsupported_format' },
         { status: 400 }
       );
     }
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
     const validation = validateCsv(content);
     if (!validation.valid) {
       return NextResponse.json(
-        { success: false, error: validation.error },
+        { success: false, error: validation.error, errorCode: validation.errorCode },
         { status: 400 }
       );
     }
@@ -167,7 +167,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error processing file:', error);
     return NextResponse.json(
-      { success: false, error: 'Gagal memproses file' },
+      { success: false, error: 'Gagal memproses file', errorCode: 'processing_failed' },
       { status: 500 }
     );
   }

@@ -4,6 +4,7 @@ import { Canvas } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
 import { Suspense } from 'react';
 import { BreastModel, TumorMarker } from './breast-model';
+import { useLanguage } from '@/lib/i18n';
 
 type BreastMode = 'left' | 'right' | 'both';
 
@@ -34,6 +35,7 @@ const QUADRANT_POSITIONS: Record<string, [number, number, number]> = {
 };
 
 export default function BreastScene({ breastMode, showTumor, tumorPosition, scenarioName }: BreastSceneProps) {
+  const { t } = useLanguage();
   const showLeft = breastMode === 'left' || breastMode === 'both';
   const showRight = breastMode === 'right' || breastMode === 'both';
 
@@ -106,19 +108,19 @@ export default function BreastScene({ breastMode, showTumor, tumorPosition, scen
       <div className="absolute top-3 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-sm shadow-sm rounded-full px-4 py-1.5 flex items-center justify-center gap-4 z-10 border border-slate-200/80 text-xs font-semibold text-slate-700">
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#ff6b6b]"></span>
-          <span>I (Kanan)</span>
+          <span>I ({t('quadrantRight')})</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#ffd93d]"></span>
-          <span>II (Atas)</span>
+          <span>II ({t('quadrantUpper')})</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#6bcb77]"></span>
-          <span>III (Kiri)</span>
+          <span>III ({t('quadrantLeft')})</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#4d96ff]"></span>
-          <span>IV (Bawah)</span>
+          <span>IV ({t('quadrantLower')})</span>
         </div>
       </div>
 

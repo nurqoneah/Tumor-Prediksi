@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Info, Activity, MapPin, Stethoscope } from 'lucide-react';
 import type { Scenario } from './control-panel';
+import { useLanguage } from '@/lib/i18n';
 
 interface InfoPanelProps {
   currentScenario: Scenario | null;
@@ -21,19 +22,21 @@ export function InfoPanel({
   manualPosition,
   isManualMode
 }: InfoPanelProps) {
+  const { t, scenarioName } = useLanguage();
+
   const getBreastModeLabel = () => {
     switch (breastMode) {
-      case 'left': return 'Payudara Kiri';
-      case 'right': return 'Payudara Kanan';
-      case 'both': return 'Kedua Payudara';
+      case 'left': return t('leftBreast');
+      case 'right': return t('rightBreast');
+      case 'both': return t('bothBreasts');
     }
   };
 
   const getTumorStatus = () => {
-    if (!showTumor) return { label: 'Tidak Terlihat', variant: 'secondary' as const };
-    if (isManualMode) return { label: 'Posisi Manual', variant: 'default' as const };
-    if (currentScenario?.hasTumor) return { label: 'Terdeteksi', variant: 'destructive' as const };
-    return { label: 'Tidak Ada Tumor', variant: 'secondary' as const };
+    if (!showTumor) return { label: t('notVisible'), variant: 'secondary' as const };
+    if (isManualMode) return { label: t('manualMode'), variant: 'default' as const };
+    if (currentScenario?.hasTumor) return { label: t('detected'), variant: 'destructive' as const };
+    return { label: t('noTumor'), variant: 'secondary' as const };
   };
 
   const tumorStatus = getTumorStatus();
@@ -43,24 +46,24 @@ export function InfoPanel({
 
     const quadrantNames: Record<string, { name: string; description: string }> = {
       'kuadran_I': {
-        name: 'Kuadran I (Kanan)',
-        description: 'Area kanan payudara'
+        name: t('quadrantIName'),
+        description: t('quadrantIDesc')
       },
       'kuadran_II': {
-        name: 'Kuadran II (Atas)',
-        description: 'Area atas payudara'
+        name: t('quadrantIIName'),
+        description: t('quadrantIIDesc')
       },
       'kuadran_III': {
-        name: 'Kuadran III (Kiri)',
-        description: 'Area kiri payudara'
+        name: t('quadrantIIIName'),
+        description: t('quadrantIIIDesc')
       },
       'kuadran_IV': {
-        name: 'Kuadran IV (Bawah)',
-        description: 'Area bawah payudara'
+        name: t('quadrantIVName'),
+        description: t('quadrantIVDesc')
       },
       'dengan_tumor': {
-        name: 'Posisi Tengah',
-        description: 'Tumor di posisi tengah payudara'
+        name: t('centerName'),
+        description: t('centerDesc')
       }
     };
 
@@ -74,29 +77,29 @@ export function InfoPanel({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Stethoscope className="h-5 w-5" />
-          Informasi Medis
+          {t('medicalInfo')}
         </CardTitle>
         <CardDescription>
-          Detail visualisasi dan status tumor
+          {t('medicalInfoDesc')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Status Section */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">Skenario Aktif</span>
+            <span className="text-sm text-muted-foreground">{t('activeScenario')}</span>
             <Badge variant={currentScenario ? 'default' : 'secondary'}>
-              {currentScenario?.displayName || 'Tidak Ada'}
+              {currentScenario ? scenarioName(currentScenario) : t('none')}
             </Badge>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">Mode Tampilan</span>
+            <span className="text-sm text-muted-foreground">{t('displayMode')}</span>
             <Badge variant="outline">{getBreastModeLabel()}</Badge>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">Status Tumor</span>
+            <span className="text-sm text-muted-foreground">{t('tumorStatus')}</span>
             <Badge variant={tumorStatus.variant}>{tumorStatus.label}</Badge>
           </div>
         </div>
@@ -107,7 +110,7 @@ export function InfoPanel({
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-medium">Posisi Tumor</span>
+            <span className="text-sm font-medium">{t('tumorPosition')}</span>
           </div>
           <div className="bg-muted/50 rounded-lg p-3">
             <div className="grid grid-cols-3 gap-2 text-center">
@@ -140,7 +143,7 @@ export function InfoPanel({
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <Activity className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-medium">Lokasi Anatomi</span>
+                <span className="text-sm font-medium">{t('anatomicalLocation')}</span>
               </div>
               <div className="bg-rose-50 dark:bg-rose-950/20 rounded-lg p-3 border border-rose-200 dark:border-rose-800">
                 <div className="font-medium text-rose-700 dark:text-rose-400">
@@ -159,31 +162,31 @@ export function InfoPanel({
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Info className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-medium">Referensi Kuadran</span>
+            <span className="text-sm font-medium">{t('quadrantReference')}</span>
           </div>
           <div className="bg-muted/50 rounded-lg p-3">
             <div className="grid grid-cols-3 gap-1 text-xs">
               <div></div>
               <div className="bg-yellow-100 dark:bg-yellow-900/30 rounded p-2 text-center border border-yellow-300">
                 <div className="font-semibold text-yellow-700">II</div>
-                <div className="text-muted-foreground text-xs">Atas</div>
+                <div className="text-muted-foreground text-xs">{t('quadrantUpper')}</div>
               </div>
               <div></div>
               <div className="bg-green-100 dark:bg-green-900/30 rounded p-2 text-center border border-green-300">
                 <div className="font-semibold text-green-700">III</div>
-                <div className="text-muted-foreground text-xs">Kiri</div>
+                <div className="text-muted-foreground text-xs">{t('quadrantLeft')}</div>
               </div>
               <div className="bg-gray-100 rounded p-2 text-center">
                 <div className="font-semibold text-gray-500">•</div>
               </div>
               <div className="bg-red-100 dark:bg-red-900/30 rounded p-2 text-center border border-red-300">
                 <div className="font-semibold text-red-700">I</div>
-                <div className="text-muted-foreground text-xs">Kanan</div>
+                <div className="text-muted-foreground text-xs">{t('quadrantRight')}</div>
               </div>
               <div></div>
               <div className="bg-blue-100 dark:bg-blue-900/30 rounded p-2 text-center border border-blue-300">
                 <div className="font-semibold text-blue-700">IV</div>
-                <div className="text-muted-foreground text-xs">Bawah</div>
+                <div className="text-muted-foreground text-xs">{t('quadrantLower')}</div>
               </div>
               <div></div>
             </div>

@@ -8,6 +8,7 @@ import { ControlPanel, type Scenario } from '@/components/visualization/control-
 import { InfoPanel } from '@/components/visualization/info-panel';
 import { DataChart } from '@/components/visualization/data-chart';
 import { ClientOnly } from '@/components/client-only';
+import { useLanguage } from '@/lib/i18n';
 import { 
   Activity, 
   AlertTriangle, 
@@ -15,7 +16,8 @@ import {
   RotateCcw,
   ZoomIn,
   ZoomOut,
-  Move3d
+  Move3d,
+  Languages
 } from 'lucide-react';
 
 type BreastMode = 'left' | 'right' | 'both';
@@ -24,6 +26,8 @@ type BreastMode = 'left' | 'right' | 'both';
 import BreastScene from '@/components/visualization/breast-scene';
 
 export default function Home() {
+  const { t, language, setLanguage } = useLanguage();
+
   // State
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [currentScenario, setCurrentScenario] = useState<Scenario | null>(null);
@@ -32,7 +36,7 @@ export default function Home() {
   const [manualPosition, setManualPosition] = useState<[number, number, number]>([0, 0, 0.5]);
   const [isManualMode, setIsManualMode] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<'load_scenarios' | 'connect' | null>(null);
   const [chartData, setChartData] = useState<{ Frequency: number; dB: number }[]>([]);
 
   // Fetch scenarios on mount
@@ -50,10 +54,10 @@ export default function Home() {
             setCurrentScenario(defaultScenario);
           }
         } else {
-          setError(data.error || 'Failed to load scenarios');
+          setError('load_scenarios');
         }
       } catch (err) {
-        setError('Failed to connect to server');
+        setError('connect');
       } finally {
         setLoading(false);
       }
@@ -136,8 +140,8 @@ export default function Home() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center space-y-4">
           <Heart className="h-16 w-16 animate-pulse text-rose-500 mx-auto" />
-          <h1 className="text-2xl font-bold">Breast Anatomy Medical Visualization</h1>
-          <p className="text-muted-foreground">Loading visualization system...</p>
+          <h1 className="text-2xl font-bold">{t('appFullName')}</h1>
+          <p className="text-muted-foreground">{t('loadingSystem')}</p>
         </div>
       </div>
     );
@@ -154,16 +158,25 @@ export default function Home() {
                 <Heart className="h-8 w-8 text-rose-500" />
               </div>
               <div>
-                <h1 className="text-xl font-bold">Breast Anatomy Visualization</h1>
+                <h1 className="text-xl font-bold">{t('appTitle')}</h1>
                 <p className="text-sm text-muted-foreground">
-                  Medical Visualization System for Tumor Prediction & Analysis
+                  {t('appSubtitle')}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setLanguage(language === 'id' ? 'en' : 'id')}
+                title={language === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
+              >
+                <Languages className="h-4 w-4 mr-2" />
+                {language === 'id' ? 'EN' : 'ID'}
+              </Button>
               <Button variant="outline" size="sm" onClick={handleReset}>
                 <RotateCcw className="h-4 w-4 mr-2" />
-                Reset View
+                {t('resetView')}
               </Button>
             </div>
           </div>
@@ -175,8 +188,10 @@ export default function Home() {
         {error && (
           <Alert variant="destructive" className="mb-6">
             <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Error</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
+            <AlertTitle>{t('error')}</AlertTitle>
+            <AlertDescription>
+              {error === 'connect' ? t('failedConnect') : t('failedLoadScenarios')}
+            </AlertDescription>
           </Alert>
         )}
 
@@ -202,19 +217,19 @@ export default function Home() {
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle className="text-lg">3D Breast Anatomy Model</CardTitle>
+                    <CardTitle className="text-lg">{t('modelTitle')}</CardTitle>
                     <CardDescription>
-                      Interactive visualization with tumor detection
+                      {t('modelDescription')}
                     </CardDescription>
                   </div>
                   <div className="flex gap-1">
-                    <Button variant="ghost" size="icon" title="Zoom In">
+                    <Button variant="ghost" size="icon" title={t('zoomIn')}>
                       <ZoomIn className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" title="Zoom Out">
+                    <Button variant="ghost" size="icon" title={t('zoomOut')}>
                       <ZoomOut className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" title="Pan">
+                    <Button variant="ghost" size="icon" title={t('pan')}>
                       <Move3d className="h-4 w-4" />
                     </Button>
                   </div>
@@ -226,7 +241,7 @@ export default function Home() {
                     <div className="w-full h-full min-h-[500px] flex items-center justify-center bg-muted/20 rounded-xl">
                       <div className="text-center space-y-4">
                         <Activity className="h-12 w-12 animate-pulse text-muted-foreground mx-auto" />
-                        <p className="text-muted-foreground">Loading 3D Visualization...</p>
+                        <p className="text-muted-foreground">{t('loading3d')}</p>
                       </div>
                     </div>
                   }
@@ -251,7 +266,7 @@ export default function Home() {
               manualPosition={manualPosition}
               isManualMode={isManualMode}
             />
-            <DataChart data={chartData} title="Signal Analysis" />
+            <DataChart data={chartData} title={t('signalAnalysis')} />
           </div>
         </div>
       </main>
@@ -262,12 +277,12 @@ export default function Home() {
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
               <Activity className="h-4 w-4" />
-              <span>Breast Anatomy Medical Visualization System</span>
+              <span>{t('appFullName')}</span>
             </div>
             <div className="flex items-center gap-4">
-              <span>Version 1.0.0</span>
+              <span>{t('version')}</span>
               <span>•</span>
-              <span>For Research & Educational Purposes</span>
+              <span>{t('researchPurpose')}</span>
             </div>
           </div>
         </div>
