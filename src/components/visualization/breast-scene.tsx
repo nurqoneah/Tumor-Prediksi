@@ -3,7 +3,7 @@
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
 import { Suspense } from 'react';
-import { BreastModel, TumorMarker } from './breast-model';
+import { BreastModel, FemaleTorso, TumorMarker } from './breast-model';
 import { useLanguage } from '@/lib/i18n';
 
 type BreastMode = 'left' | 'right' | 'both';
@@ -15,8 +15,18 @@ interface BreastSceneProps {
   scenarioName?: string;
 }
 
-const LEFT_POS: [number, number, number] = [-0.9, 0, 0];
-const RIGHT_POS: [number, number, number] = [0.9, 0, 0];
+const LEFT_POS: [number, number, number] = [-0.9, 0.2, 0];
+const RIGHT_POS: [number, number, number] = [0.9, 0.2, 0];
+
+// Breasts point slightly outward, following the curve of the chest
+const OUTWARD_ANGLE = 0.18;
+
+// Breast size relative to the torso (tumor markers scale with it)
+const BREAST_SCALE = 0.85;
+
+// Scenario depths were tuned for the old hemisphere; pull markers back so
+// they sit inside the reshaped breast tissue.
+const DEPTH_SCALE = 0.75;
 
 // Tumor positions ON the breast surface
 // Q1: Kanan, Q2: Atas, Q3: Kiri, Q4: Bawah
@@ -125,29 +135,38 @@ export default function BreastScene({ breastMode, showTumor, tumorPosition, scen
       </div>
 
       <Canvas shadows>
-        <PerspectiveCamera makeDefault position={[0, 0, 4]} fov={50} />
-        <OrbitControls enablePan enableZoom enableRotate minDistance={2} maxDistance={8} target={[0, 0, 0]} />
-        <ambientLight intensity={0.6} />
-        <directionalLight position={[3, 5, 5]} intensity={1} castShadow />
-        <directionalLight position={[-2, 3, 3]} intensity={0.5} />
-        
+        <PerspectiveCamera makeDefault position={[0, 0, 6.8]} fov={45} />
+        <OrbitControls enablePan enableZoom enableRotate minDistance={2.5} maxDistance={10} target={[0, -0.2, 0]} />
+        <hemisphereLight args={['#ffffff', '#e8cfc2', 0.7]} />
+        <directionalLight position={[3, 4, 5]} intensity={1.3} castShadow />
+        <directionalLight position={[-4, 2, 3]} intensity={0.45} />
+        {/* Rim light from behind to outline the silhouette */}
+        <directionalLight position={[0, 3, -5]} intensity={0.9} />
+
         <Suspense fallback={null}>
-          {showLeft && (
-            <>
-              <BreastModel position={LEFT_POS} side="left" />
-              {getTumorPosList(LEFT_POS).map((t, idx) => (
-                <TumorMarker key={`left-t-${idx}`} position={t.position} visible={showTumor} scenarioName={scenarioName} color={t.color} />
+          <FemaleTorso />
+          {([
+            { side: 'left', pos: LEFT_POS, visible: showLeft },
+            { side: 'right', pos: RIGHT_POS, visible: showRight }
+          ] as const).map(({ side, pos, visible }) => (
+            <group
+              key={side}
+              position={pos}
+              rotation={[0, (side === 'left' ? -1 : 1) * OUTWARD_ANGLE, 0]}
+              scale={BREAST_SCALE}
+            >
+              <BreastModel side={side} ghost={!visible} />
+              {visible && getTumorPosList([0, 0, 0]).map((t, idx) => (
+                <TumorMarker
+                  key={`${side}-t-${idx}`}
+                  position={[t.position[0], t.position[1], t.position[2] * DEPTH_SCALE]}
+                  visible={showTumor}
+                  scenarioName={scenarioName}
+                  color={t.color}
+                />
               ))}
-            </>
-          )}
-          {showRight && (
-            <>
-              <BreastModel position={RIGHT_POS} side="right" />
-              {getTumorPosList(RIGHT_POS).map((t, idx) => (
-                <TumorMarker key={`right-t-${idx}`} position={t.position} visible={showTumor} scenarioName={scenarioName} color={t.color} />
-              ))}
-            </>
-          )}
+            </group>
+          ))}
         </Suspense>
       </Canvas>
     </div>
