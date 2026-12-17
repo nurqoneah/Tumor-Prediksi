@@ -14,7 +14,10 @@ RUN ln -s /usr/bin/python3 /usr/bin/python
 
 # Install Python ML packages
 # Use --break-system-packages as we are in a dedicated system container environment
-RUN pip3 install --no-cache-dir numpy joblib scikit-learn --break-system-packages
+# IMPORTANT: these versions must match the environment that trained src/lib/tumor_model.joblib
+# (see tumor-penelitian venv). Loading a model with a different scikit-learn version gives
+# wrong predictions and "probabilities" above 1.
+RUN pip3 install --no-cache-dir numpy==2.4.6 joblib==1.5.3 scikit-learn==1.9.0 --break-system-packages
 
 WORKDIR /app
 
