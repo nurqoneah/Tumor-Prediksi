@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { parseCsv, validateCsv } from '@/lib/csv-processor';
+import { ensureScenariosSeeded } from '@/lib/scenarios';
 import * as xlsx from 'xlsx';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -124,6 +125,8 @@ export async function POST(request: NextRequest) {
     // Match database scenario based on ML prediction
     let matchedScenario: any = null;
     if (predictedScenarioName) {
+      // Make sure the scenario table is populated (e.g. first request after a fresh deploy)
+      await ensureScenariosSeeded();
       matchedScenario = await db.scenario.findUnique({
         where: { name: predictedScenarioName }
       });
